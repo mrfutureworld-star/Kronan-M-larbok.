@@ -123,17 +123,23 @@
                     </div>
                     <div>
                         <h1 class="font-display text-xl font-bold leading-none tracking-tight">Målarboken</h1>
-                        <p class="text-[11px] text-indigo-100 mt-0.5">60 motiv • Barn & Vuxna</p>
+                        <p class="text-[11px] text-indigo-100 mt-0.5">60 motiv + Egen bild • Barn & Vuxna</p>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <button onclick="toggleSound()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center active:scale-95 transition" title="Ljud på/av">
+                <div class="flex items-center gap-1.5">
+                    <label class="flex items-center gap-1 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs px-2.5 py-2.5 rounded-xl shadow cursor-pointer active:scale-95 transition" title="Ladda upp bild från mobilen">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>+ Egen bild</span>
+                        <input type="file" id="upload-image-input" accept="image/*" onchange="handleCustomImageUpload(event)" class="sr-only">
+                    </label>
+                    <button onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center active:scale-95 transition" title="Ljud på/av">
                         <i id="sound-icon" class="fa-solid fa-volume-high text-sm"></i>
                     </button>
-                    <button onclick="openInstallModal()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3 py-2.5 rounded-xl shadow active:scale-95 transition">
+                    <button onclick="openInstallModal()" class="flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-2.5 py-2.5 rounded-xl shadow active:scale-95 transition">
                         <i class="fa-solid fa-mobile-screen-button"></i>
-                        <span>Lägg till app</span>
+                        <span class="hidden sm:inline">Lägg till app</span>
+                        <span class="sm:hidden">App</span>
                     </button>
                 </div>
             </div>
@@ -171,7 +177,7 @@
         <div class="bg-indigo-50/90 border-b border-indigo-100 px-4 py-1.5 text-[11px] text-indigo-900 shrink-0">
             <div class="max-w-4xl mx-auto flex items-center justify-between">
                 <span id="mode-description" class="font-medium truncate">🎈 Barnläge: Stora fält & glada konturer (2–9 år)</span>
-                <span class="font-bold text-indigo-700 ml-2 shrink-0">10 scener</span>
+                <span class="font-bold text-indigo-700 ml-2 shrink-0">10 unika scener</span>
             </div>
         </div>
 
@@ -226,7 +232,14 @@
                 <span id="zoom-label">100% Helbild</span>
             </button>
 
-            <!-- Penselstorlek (visas bara när Pensel eller Sudd är aktivt) -->
+            <!-- Konturjustering (visas när man laddat upp en egen bild) -->
+            <div id="custom-threshold-pill" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-xs border border-indigo-200 shadow-lg rounded-2xl px-3.5 py-2 flex items-center gap-2.5 z-10 w-[90%] max-w-xs">
+                <i class="fa-solid fa-sliders text-indigo-600 text-xs"></i>
+                <span class="text-[11px] font-bold text-slate-700 shrink-0">Linjeskärpa</span>
+                <input type="range" id="threshold-slider" min="80" max="235" value="175" oninput="reprocessUploadedImage(this.value)" class="w-full accent-indigo-600">
+            </div>
+
+            <!-- Penselstorlek (visas bara när Pensel, Glitter eller Sudd är aktivt) -->
             <div id="brush-size-pill" class="hidden absolute top-3 left-3 bg-white/95 backdrop-blur-xs border border-slate-200 shadow-md rounded-full px-2.5 py-1 flex items-center gap-1.5 z-10">
                 <button onclick="setBrushSize(8, this)" class="size-btn w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center">
                     <span class="w-2 h-2 rounded-full bg-slate-800"></span>
@@ -243,27 +256,31 @@
         <!-- Fast Bottenpanel med Verktyg & 24 Färger -->
         <footer class="bg-white border-t border-slate-200 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shrink-0 z-20">
             <div class="max-w-2xl mx-auto flex flex-col gap-2">
-                <!-- 4 huvudverktyg + Egen färgväljare -->
-                <div class="grid grid-cols-5 gap-1.5">
-                    <button id="tool-fill" onclick="selectTool('fill')" class="tool-btn tool-active py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
+                <!-- 5 huvudverktyg + Egen färgväljare -->
+                <div class="grid grid-cols-6 gap-1">
+                    <button id="tool-fill" onclick="selectTool('fill')" class="tool-btn tool-active py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[10px] sm:text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
                         <i class="fa-solid fa-fill-drip text-sm"></i>
                         <span>Fyll i</span>
                     </button>
-                    <button id="tool-brush" onclick="selectTool('brush')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
+                    <button id="tool-brush" onclick="selectTool('brush')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[10px] sm:text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
                         <i class="fa-solid fa-paintbrush text-sm"></i>
                         <span>Pensel</span>
                     </button>
-                    <button id="tool-eraser" onclick="selectTool('eraser')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
+                    <button id="tool-glitter" onclick="selectTool('glitter')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[10px] sm:text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sm text-amber-500"></i>
+                        <span>Glitter</span>
+                    </button>
+                    <button id="tool-eraser" onclick="selectTool('eraser')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[10px] sm:text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
                         <i class="fa-solid fa-eraser text-sm text-rose-500"></i>
                         <span>Sudd</span>
                     </button>
-                    <button id="tool-pan" onclick="selectTool('pan')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
+                    <button id="tool-pan" onclick="selectTool('pan')" class="tool-btn py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[10px] sm:text-[11px] flex flex-col items-center justify-center gap-0.5 transition">
                         <i class="fa-solid fa-hand text-sm text-sky-600"></i>
                         <span>Flytta</span>
                     </button>
-                    <label class="py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[11px] flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                    <label class="py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-[10px] sm:text-[11px] flex flex-col items-center justify-center gap-0.5 cursor-pointer">
                         <i class="fa-solid fa-palette text-sm text-fuchsia-600"></i>
-                        <span>Egen färg</span>
+                        <span>Färg</span>
                         <input type="color" id="custom-color-input" value="#ec4899" onchange="selectColor(this.value)" class="sr-only">
                     </label>
                 </div>
@@ -455,10 +472,12 @@
     let currentAgeMode = 'kids';
     let currentCategory = 'babblarna';
     let currentSceneIndex = 0;
+    let isCustomUploadedMode = false;
+    let uploadedSourceImage = null;
 
     /**
      * =========================================================================
-     * 4. HÖGUPPLÖST 900x1200 VEKTORMOTOR (ALLA 60 MOTIV)
+     * 4. HÖGUPPLÖST 900x1200 DETALJRIK ILLUSTRATIONSMOTOR (ALLA 60 MOTIV)
      * =========================================================================
      */
     function shape(ctx, fn, fill = '#ffffff', stroke = '#000000') {
@@ -468,9 +487,15 @@
         if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
     }
 
+    function strokePath(ctx, fn) {
+        ctx.beginPath();
+        fn();
+        ctx.stroke();
+    }
+
     function renderLineArtToContext(ctx, w, h, category, ageMode, sceneIdx) {
         const isAdult = ageMode === 'adults';
-        const lw = isAdult ? 2.8 : 4.4;
+        const lw = isAdult ? 2.6 : 4.2;
 
         ctx.save();
         ctx.fillStyle = '#ffffff';
@@ -497,10 +522,805 @@
         }
 
         if (isAdult) {
-            drawMandalaFlower(ctx, 88, h - 88, 54, 12);
-            drawMandalaFlower(ctx, w - 88, h - 88, 54, 12);
+            drawMandalaFlower(ctx, 88, h - 88, 52, 12);
+            drawMandalaFlower(ctx, w - 88, h - 88, 52, 12);
         }
 
+        ctx.restore();
+    }
+
+    function drawAdultMandalaBorder(ctx, w, h, seed) {
+        ctx.save();
+        ctx.lineWidth = 1.7;
+        ctx.strokeRect(36, 36, w - 72, h - 72);
+        for (let x = 56; x <= w - 56; x += 32) {
+            shape(ctx, () => ctx.arc(x, 28, 7, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(x, 28, 2.5, 0, Math.PI * 2), '#000000');
+            shape(ctx, () => ctx.arc(x, h - 28, 7, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(x, h - 28, 2.5, 0, Math.PI * 2), '#000000');
+        }
+        for (let y = 56; y <= h - 56; y += 32) {
+            shape(ctx, () => ctx.arc(28, y, 7, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(w - 28, y, 7, 0, Math.PI * 2));
+        }
+        ctx.restore();
+    }
+
+    /**
+     * --- KATEGORI 1: BABBLARNA (900x1200 – DETALJRIKA & TROGNA REFERENSEN) ---
+     */
+    function drawBabblarnaScene(ctx, w, h, idx, isAdult, lw) {
+        ctx.save();
+        ctx.lineWidth = lw;
+
+        if (idx === 0) { // 1. Lekplatsen
+            drawGround(ctx, w, h, 720, isAdult);
+            drawSun(ctx, 135, 135, 42, isAdult);
+            drawCloud(ctx, 670, 125, 0.95);
+            drawButterfly(ctx, 430, 195, 0.9);
+            // Detaljrik rutschkana med stege
+            shape(ctx, () => { ctx.moveTo(85, 650); ctx.lineTo(135, 370); ctx.lineTo(168, 370); ctx.lineTo(118, 650); ctx.closePath(); });
+            for (let sy = 415; sy <= 615; sy += 48) {
+                strokePath(ctx, () => { ctx.moveTo(92, sy); ctx.lineTo(126, sy); });
+            }
+            shape(ctx, () => { ctx.moveTo(160, 370); ctx.bezierCurveTo(215, 490, 295, 560, 355, 640); ctx.lineTo(328, 658); ctx.bezierCurveTo(268, 578, 192, 510, 148, 398); ctx.closePath(); });
+            // Gungställning
+            shape(ctx, () => { ctx.moveTo(570, 650); ctx.lineTo(635, 355); ctx.lineTo(785, 355); ctx.lineTo(835, 650); ctx.lineTo(812, 650); ctx.lineTo(765, 378); ctx.lineTo(655, 378); ctx.lineTo(592, 650); ctx.closePath(); });
+            strokePath(ctx, () => { ctx.moveTo(688, 378); ctx.lineTo(688, 535); ctx.moveTo(732, 378); ctx.lineTo(732, 535); });
+            shape(ctx, () => ctx.roundRect(672, 535, 76, 16, 6));
+            drawBabbaDadda(ctx, 225, 325, 0.65, 'wave');
+            drawBabbaBibbi(ctx, 710, 455, 0.64, 'sit');
+            drawBabbaDoddo(ctx, 460, 610, 0.68, 'wave');
+            drawBabbaBobbo(ctx, 180, 935, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 965, 0.78, 'dance');
+            drawBabbaBabba(ctx, 715, 940, 0.78, 'wave');
+
+        } else if (idx === 1) { // 2. Födelsedagskalas
+            drawGround(ctx, w, h, 765, isAdult);
+            for (let vx = 60; vx < w - 90; vx += 80) {
+                shape(ctx, () => { ctx.moveTo(vx, 65); ctx.lineTo(vx + 65, 65); ctx.lineTo(vx + 32, 132); ctx.closePath(); });
+            }
+            drawBalloon(ctx, 125, 240, 42);
+            drawBalloon(ctx, 775, 230, 42);
+            // Festtårta i två våningar med glasyr & bär
+            shape(ctx, () => ctx.roundRect(305, 555, 290, 95, 14));
+            strokePath(ctx, () => { ctx.moveTo(305, 585); ctx.quadraticCurveTo(355, 608, 405, 585); ctx.quadraticCurveTo(450, 608, 495, 585); ctx.quadraticCurveTo(545, 608, 595, 585); });
+            shape(ctx, () => ctx.roundRect(355, 470, 190, 85, 12));
+            shape(ctx, () => ctx.rect(442, 412, 16, 58));
+            shape(ctx, () => ctx.ellipse(450, 392, 10, 18, 0, 0, Math.PI * 2));
+            drawBabbaDadda(ctx, 195, 420, 0.68, 'dance');
+            drawBabbaDoddo(ctx, 705, 420, 0.68, 'wave');
+            drawBabbaBibbi(ctx, 450, 720, 0.72, 'wave');
+            drawBabbaBobbo(ctx, 175, 960, 0.76, 'jump');
+            drawBabbaDiddi(ctx, 450, 990, 0.76, 'dance');
+            drawBabbaBabba(ctx, 725, 960, 0.76, 'wave');
+
+        } else if (idx === 2) { // 3. Sagoskogen
+            drawGround(ctx, w, h, 735, isAdult);
+            drawTree(ctx, 125, 570, 1.15);
+            drawTree(ctx, 775, 580, 1.2);
+            drawMushroom(ctx, 115, 725, 1.1);
+            drawMushroom(ctx, 780, 735, 1.0);
+            drawButterfly(ctx, 450, 215, 1.05);
+            drawBabbaBibbi(ctx, 450, 500, 0.65, 'sit');
+            drawBabbaDadda(ctx, 240, 480, 0.68, 'wave');
+            drawBabbaDoddo(ctx, 660, 480, 0.68, 'dance');
+            drawBabbaBobbo(ctx, 180, 955, 0.78, 'wave');
+            drawBabbaDiddi(ctx, 450, 980, 0.78, 'jump');
+            drawBabbaBabba(ctx, 720, 955, 0.78, 'dance');
+
+        } else if (idx === 3) { // 4. Musikbandet
+            shape(ctx, () => ctx.rect(36, 650, w - 72, 110));
+            shape(ctx, () => ctx.rect(65, 390, 100, 260));
+            shape(ctx, () => ctx.arc(115, 460, 32, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(115, 565, 38, 0, Math.PI * 2));
+            shape(ctx, () => ctx.rect(w - 165, 390, 100, 260));
+            shape(ctx, () => ctx.arc(w - 115, 460, 32, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(w - 115, 565, 38, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(450, 570, 68, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(450, 570, 50, 0, Math.PI * 2));
+            drawMusicNote(ctx, 210, 195, 1.2);
+            drawMusicNote(ctx, 450, 160, 1.3);
+            drawMusicNote(ctx, 690, 200, 1.2);
+            drawBabbaDadda(ctx, 250, 465, 0.68, 'dance');
+            drawBabbaDoddo(ctx, 650, 465, 0.68, 'dance');
+            drawBabbaBibbi(ctx, 450, 398, 0.64, 'wave');
+            drawBabbaBobbo(ctx, 180, 955, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 980, 0.78, 'dance');
+            drawBabbaBabba(ctx, 720, 955, 0.78, 'wave');
+
+        } else if (idx === 4) { // 5. Soliga Stranden
+            drawSun(ctx, 735, 135, 50, isAdult);
+            shape(ctx, () => {
+                ctx.moveTo(20, 555);
+                for (let x = 20; x <= w - 20; x += 68) ctx.quadraticCurveTo(x + 34, 530, x + 68, 555);
+                ctx.lineTo(w - 20, 690); ctx.lineTo(20, 690); ctx.closePath();
+            });
+            drawGround(ctx, w, h, 680, isAdult);
+            drawPalmTree(ctx, 115, 670);
+            shape(ctx, () => ctx.rect(370, 595, 160, 90));
+            shape(ctx, () => ctx.rect(355, 545, 42, 140));
+            shape(ctx, () => ctx.rect(503, 545, 42, 140));
+            drawBabbaBabba(ctx, 240, 580, 0.68, 'wave');
+            drawBabbaBibbi(ctx, 645, 580, 0.68, 'sit');
+            drawBabbaDoddo(ctx, 450, 420, 0.62, 'wave');
+            drawBabbaDadda(ctx, 175, 945, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 970, 0.78, 'dance');
+            drawBabbaBobbo(ctx, 720, 945, 0.78, 'wave');
+
+        } else if (idx === 5) { // 6. Drömlandet
+            for (let r = 315; r >= 200; r -= 28) {
+                shape(ctx, () => { ctx.arc(450, 615, r, Math.PI, 0); ctx.lineTo(450 + r - 28, 615); ctx.arc(450, 615, r - 28, 0, Math.PI, true); ctx.closePath(); });
+            }
+            drawCloud(ctx, 200, 710, 1.65);
+            drawCloud(ctx, 465, 735, 1.85);
+            drawCloud(ctx, 720, 700, 1.6);
+            drawStar(ctx, 160, 170, 32);
+            drawStar(ctx, 740, 170, 32);
+            drawBabbaDadda(ctx, 235, 510, 0.7, 'fly');
+            drawBabbaBibbi(ctx, 450, 495, 0.7, 'fly');
+            drawBabbaDoddo(ctx, 665, 510, 0.7, 'fly');
+            drawBabbaBobbo(ctx, 180, 950, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 980, 0.78, 'fly');
+            drawBabbaBabba(ctx, 720, 950, 0.78, 'wave');
+
+        } else if (idx === 6) { // 7. Rymdäventyret
+            drawGround(ctx, w, h, 765, isAdult);
+            shape(ctx, () => ctx.arc(175, 200, 65, 0, Math.PI * 2));
+            shape(ctx, () => ctx.ellipse(175, 200, 122, 25, -0.35, 0, Math.PI * 2), null);
+            drawRocket(ctx, 715, 240);
+            drawStar(ctx, 400, 130, 30);
+            drawStar(ctx, 540, 185, 24);
+            drawBabbaDadda(ctx, 240, 480, 0.7, 'fly');
+            drawBabbaBibbi(ctx, 455, 435, 0.7, 'fly');
+            drawBabbaDoddo(ctx, 665, 495, 0.7, 'fly');
+            drawBabbaBobbo(ctx, 180, 955, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 985, 0.78, 'fly');
+            drawBabbaBabba(ctx, 720, 955, 0.78, 'wave');
+
+        } else if (idx === 7) { // 8. Blomsterträdgården
+            drawSun(ctx, 135, 130, 44, isAdult);
+            drawGround(ctx, w, h, 705, isAdult);
+            shape(ctx, () => ctx.rect(28, 570, w - 56, 18));
+            for (let fx = 50; fx < w - 65; fx += 70) {
+                shape(ctx, () => { ctx.moveTo(fx, 705); ctx.lineTo(fx, 518); ctx.lineTo(fx + 22, 492); ctx.lineTo(fx + 44, 518); ctx.lineTo(fx + 44, 705); ctx.closePath(); });
+            }
+            drawFlower(ctx, 130, 420, 48);
+            drawFlower(ctx, 770, 415, 52);
+            drawBabbaDadda(ctx, 240, 480, 0.68, 'wave');
+            drawBabbaDoddo(ctx, 660, 480, 0.68, 'wave');
+            drawBabbaBibbi(ctx, 450, 435, 0.68, 'dance');
+            drawBabbaBobbo(ctx, 180, 955, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 980, 0.78, 'dance');
+            drawBabbaBabba(ctx, 720, 955, 0.78, 'wave');
+
+        } else if (idx === 8) { // 9. Tågresan
+            drawCloud(ctx, 185, 135, 0.9);
+            drawCloud(ctx, 650, 130, 0.95);
+            shape(ctx, () => ctx.rect(20, 690, w - 40, 20));
+            shape(ctx, () => ctx.rect(90, 495, 215, 138));
+            shape(ctx, () => ctx.rect(218, 412, 88, 83));
+            shape(ctx, () => ctx.rect(115, 424, 34, 71));
+            shape(ctx, () => ctx.arc(146, 648, 38, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(255, 648, 46, 0, Math.PI * 2));
+            shape(ctx, () => ctx.rect(340, 488, 435, 145));
+            shape(ctx, () => ctx.arc(420, 648, 38, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(695, 648, 38, 0, Math.PI * 2));
+            drawBabbaBibbi(ctx, 262, 382, 0.52, 'wave');
+            drawBabbaDadda(ctx, 440, 428, 0.62, 'wave');
+            drawBabbaDoddo(ctx, 660, 420, 0.62, 'wave');
+            drawBabbaBobbo(ctx, 180, 955, 0.78, 'jump');
+            drawBabbaDiddi(ctx, 450, 980, 0.78, 'dance');
+            drawBabbaBabba(ctx, 720, 955, 0.78, 'wave');
+
+        } else { // 10. Under Havet
+            drawGround(ctx, w, h, 765, isAdult);
+            drawSeaweed(ctx, 98, 770);
+            drawSeaweed(ctx, 802, 770);
+            shape(ctx, () => { ctx.arc(180, 195, 56, Math.PI, 0); ctx.closePath(); });
+            drawFish(ctx, 705, 195, 1.0);
+            drawBabbaDadda(ctx, 240, 485, 0.7, 'fly');
+            drawBabbaBibbi(ctx, 455, 445, 0.7, 'fly');
+            drawBabbaDoddo(ctx, 665, 495, 0.7, 'fly');
+            drawBabbaBobbo(ctx, 180, 960, 0.78, 'dance');
+            drawBabbaDiddi(ctx, 450, 985, 0.78, 'fly');
+            drawBabbaBabba(ctx, 720, 960, 0.78, 'wave');
+        }
+        ctx.restore();
+    }
+
+    // Dadda (hjärtformad med stora ögonbryn, stora trötta/glada ögon & fingrar)
+    function drawBabbaDadda(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        if (pose === 'fly') ctx.rotate(-0.12);
+        // Armar med 4 fingrar
+        shape(ctx, () => {
+            ctx.moveTo(-88, 12); ctx.bezierCurveTo(-132, 6, -158, 22, -168, 38);
+            ctx.lineTo(-185, 34); ctx.lineTo(-172, 46); ctx.lineTo(-186, 52); ctx.lineTo(-168, 58);
+            ctx.bezierCurveTo(-148, 62, -125, 46, -78, 34); ctx.closePath();
+        });
+        shape(ctx, () => {
+            ctx.moveTo(88, 28); ctx.bezierCurveTo(136, 12, 162, -12, 172, -32);
+            ctx.lineTo(188, -28); ctx.lineTo(175, -40); ctx.lineTo(188, -48); ctx.lineTo(170, -52);
+            ctx.bezierCurveTo(150, -48, 128, -22, 75, 10); ctx.closePath();
+        });
+        // Ben och fötter
+        shape(ctx, () => { ctx.moveTo(-48, 105); ctx.quadraticCurveTo(-55, 145, -48, 168); ctx.ellipse(-74, 176, 46, 18, 0.08, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(38, 115); ctx.quadraticCurveTo(45, 152, 38, 175); ctx.ellipse(66, 182, 46, 18, -0.08, 0, Math.PI * 2); });
+        // Hjärtkropp
+        shape(ctx, () => {
+            ctx.moveTo(0, 145); ctx.bezierCurveTo(-130, 68, -155, -88, -62, -132);
+            ctx.bezierCurveTo(-16, -154, 12, -108, 18, -90); ctx.bezierCurveTo(54, -108, 132, -85, 144, -6);
+            ctx.bezierCurveTo(154, 65, 65, 115, 0, 145); ctx.closePath();
+        });
+        // Ögonbryn
+        shape(ctx, () => { ctx.moveTo(-78, -92); ctx.bezierCurveTo(-56, -124, -18, -112, -12, -78); ctx.bezierCurveTo(-24, -98, -56, -108, -78, -92); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(22, -74); ctx.bezierCurveTo(58, -98, 105, -72, 112, -24); ctx.bezierCurveTo(96, -58, 56, -80, 22, -74); ctx.closePath(); });
+        // Stora ögon med halvt slutna ögonlock & pupiller
+        shape(ctx, () => ctx.ellipse(-44, -28, 38, 54, -0.1, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(36, -14, 48, 62, -0.15, 0, Math.PI * 2));
+        shape(ctx, () => { ctx.arc(-44, -28, 38, Math.PI * 0.95, 0.05); ctx.closePath(); });
+        shape(ctx, () => { ctx.arc(36, -14, 48, Math.PI * 1.05, 0.18); ctx.closePath(); });
+        shape(ctx, () => ctx.arc(-36, -14, 13, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(-36, -14, 5, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(28, 8, 15, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(28, 8, 6, 0, Math.PI * 2), '#000000');
+        // Mun
+        shape(ctx, () => ctx.ellipse(-20, 60, 15, 22, 0, 0, Math.PI * 2));
+        ctx.restore();
+    }
+
+    // Bibbi (droppformad med två hårtofsar & byxa/blöja)
+    function drawBabbaBibbi(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        shape(ctx, () => { ctx.moveTo(-74, -12); ctx.bezierCurveTo(-138, -28, -145, -85, -122, -95); ctx.bezierCurveTo(-105, -85, -108, -32, -62, 12); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(74, -8); ctx.bezierCurveTo(132, 8, 135, 68, 112, 74); ctx.bezierCurveTo(96, 65, 102, 22, 66, 14); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-36, 132); ctx.lineTo(-36, 188); ctx.ellipse(-52, 196, 40, 16, 0, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(36, 132); ctx.lineTo(36, 188); ctx.ellipse(54, 196, 40, 16, 0, 0, Math.PI * 2); });
+        shape(ctx, () => {
+            ctx.moveTo(14, -155); ctx.quadraticCurveTo(24, -182, 32, -155); ctx.quadraticCurveTo(44, -180, 48, -150);
+            ctx.quadraticCurveTo(54, -122, 28, -106); ctx.bezierCurveTo(88, -50, 110, 65, 90, 128);
+            ctx.quadraticCurveTo(0, 168, -90, 128); ctx.bezierCurveTo(-110, 65, -75, -62, 6, -120); ctx.closePath();
+        });
+        // Blöja/byxa med knutdetaljer
+        shape(ctx, () => {
+            ctx.moveTo(-94, 72); ctx.quadraticCurveTo(0, 108, 94, 72); ctx.quadraticCurveTo(98, 132, 64, 150);
+            ctx.quadraticCurveTo(0, 168, -64, 150); ctx.quadraticCurveTo(-98, 132, -94, 72); ctx.closePath();
+        });
+        shape(ctx, () => ctx.ellipse(-98, 76, 18, 9, -0.4, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(98, 76, 18, 9, 0.4, 0, Math.PI * 2));
+        // Ögon
+        shape(ctx, () => ctx.ellipse(-20, -32, 32, 48, 0, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(30, -28, 21, 30, 0, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(-16, -24, 11, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(28, -22, 8, 0, Math.PI * 2), '#000000');
+        // Leende mun
+        shape(ctx, () => { ctx.moveTo(-16, 48); ctx.quadraticCurveTo(40, 86, 82, 52); ctx.quadraticCurveTo(40, 106, -16, 48); }, '#000000');
+        ctx.restore();
+    }
+
+    // Doddo (lång och rak med topp på huvudet)
+    function drawBabbaDoddo(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        shape(ctx, () => { ctx.moveTo(-62, -38); ctx.bezierCurveTo(-108, -22, -102, 52, -84, 52); ctx.quadraticCurveTo(-86, -4, -58, -18); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(62, -38); ctx.bezierCurveTo(108, -58, 112, -112, 92, -115); ctx.quadraticCurveTo(86, -65, 58, -18); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-34, 132); ctx.lineTo(-34, 188); ctx.ellipse(-54, 194, 42, 15, 0, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(34, 132); ctx.lineTo(34, 188); ctx.ellipse(54, 194, 42, 15, 0, 0, Math.PI * 2); });
+        shape(ctx, () => {
+            ctx.moveTo(-20, -120); ctx.bezierCurveTo(-20, -168, 22, -168, 26, -120);
+            ctx.quadraticCurveTo(64, -112, 70, -52); ctx.lineTo(84, 120);
+            ctx.quadraticCurveTo(0, 152, -84, 120); ctx.lineTo(-70, -52); ctx.quadraticCurveTo(-64, -112, -20, -120); ctx.closePath();
+        });
+        strokePath(ctx, () => { ctx.moveTo(-36, -106); ctx.quadraticCurveTo(-24, -114, -14, -106); ctx.moveTo(6, -106); ctx.quadraticCurveTo(18, -114, 28, -106); });
+        shape(ctx, () => ctx.ellipse(-25, -86, 13, 17, 0, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(16, -86, 13, 17, 0, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(-22, -86, 5, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(14, -86, 5, 0, Math.PI * 2), '#000000');
+        strokePath(ctx, () => { ctx.moveTo(10, -50); ctx.quadraticCurveTo(38, -44, 48, -64); });
+        ctx.restore();
+    }
+
+    // Bobbo (rund med två öron, stora glittrande ögon & två tänder)
+    function drawBabbaBobbo(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        if (pose === 'jump') ctx.translate(0, -14);
+        shape(ctx, () => { ctx.moveTo(-52, 64); ctx.quadraticCurveTo(-76, 120, -60, 178); ctx.ellipse(-82, 192, 52, 22, 0, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(52, 64); ctx.quadraticCurveTo(76, 120, 60, 178); ctx.ellipse(82, 192, 52, 22, 0, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(-86, 6); ctx.quadraticCurveTo(-132, 40, -126, 92); ctx.lineTo(-105, 92); ctx.quadraticCurveTo(-105, 48, -78, 25); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(86, 6); ctx.quadraticCurveTo(132, -25, 138, -68); ctx.lineTo(116, -68); ctx.quadraticCurveTo(112, -20, 78, 25); ctx.closePath(); });
+        shape(ctx, () => {
+            ctx.moveTo(-52, -86); ctx.bezierCurveTo(-120, -92, -120, -166, -52, -160);
+            ctx.bezierCurveTo(-25, -158, -28, -120, -25, -105); ctx.quadraticCurveTo(0, -112, 25, -105);
+            ctx.bezierCurveTo(28, -120, 25, -158, 52, -160); ctx.bezierCurveTo(120, -166, 120, -92, 52, -86);
+            ctx.bezierCurveTo(108, -52, 108, 74, 0, 82); ctx.bezierCurveTo(-108, 74, -108, -52, -52, -86); ctx.closePath();
+        });
+        // Inre öron
+        shape(ctx, () => ctx.arc(-68, -124, 18, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(68, -124, 18, 0, Math.PI * 2));
+        // Stora ögon
+        shape(ctx, () => ctx.arc(-36, -30, 28, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(36, -30, 28, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(-36, -30, 17, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(36, -30, 17, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(-42, -36, 6, 0, Math.PI * 2), '#ffffff', null);
+        shape(ctx, () => ctx.arc(30, -36, 6, 0, Math.PI * 2), '#ffffff', null);
+        strokePath(ctx, () => { ctx.moveTo(-64, 14); ctx.quadraticCurveTo(0, 52, 64, 14); });
+        shape(ctx, () => ctx.rect(-16, 30, 14, 16));
+        shape(ctx, () => ctx.rect(2, 30, 14, 16));
+        ctx.restore();
+    }
+
+    // Diddi (liten taggig sol/stjärnfigur)
+    function drawBabbaDiddi(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        shape(ctx, () => { ctx.moveTo(-28, 52); ctx.lineTo(-28, 110); ctx.ellipse(-44, 118, 30, 13, 0, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(28, 52); ctx.lineTo(28, 110); ctx.ellipse(44, 118, 30, 13, 0, 0, Math.PI * 2); });
+        const spikes = [
+            [-52, -40, -122, -86, -28, -64], [-28, -64, -22, -145, 12, -64], [12, -64, 64, -122, 40, -40],
+            [40, -40, 122, -52, 52, -12], [52, -12, 128, 18, 48, 24], [-55, -18, -134, -18, -55, 12], [-55, 12, -136, 52, -46, 35]
+        ];
+        spikes.forEach(([x1, y1, x2, y2, x3, y3]) => {
+            shape(ctx, () => { ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2, y2 - 12, x2, y2); ctx.quadraticCurveTo((x2 + x3) / 2, y2 + 18, x3, y3); ctx.closePath(); });
+        });
+        shape(ctx, () => ctx.roundRect(-60, -64, 120, 124, 48));
+        shape(ctx, () => ctx.arc(-25, -14, 23, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(25, -14, 23, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(-23, -14, 14, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(23, -14, 14, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(-28, -19, 5, 0, Math.PI * 2), '#ffffff', null);
+        shape(ctx, () => ctx.arc(18, -19, 5, 0, Math.PI * 2), '#ffffff', null);
+        strokePath(ctx, () => { ctx.moveTo(-20, 30); ctx.quadraticCurveTo(0, 44, 20, 30); });
+        ctx.restore();
+    }
+
+    // Babba (snögubbeformad med glatt leende)
+    function drawBabbaBabba(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        shape(ctx, () => { ctx.moveTo(-90, 12); ctx.quadraticCurveTo(-136, 28, -144, 75); ctx.lineTo(-124, 78); ctx.quadraticCurveTo(-118, 40, -82, 30); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(90, 12); ctx.quadraticCurveTo(136, -15, 144, -55); ctx.lineTo(124, -58); ctx.quadraticCurveTo(118, -10, 82, 30); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-42, 120); ctx.lineTo(-42, 178); ctx.ellipse(-64, 186, 44, 17, 0, 0, Math.PI * 2); });
+        shape(ctx, () => { ctx.moveTo(42, 120); ctx.lineTo(42, 178); ctx.ellipse(64, 186, 44, 17, 0, 0, Math.PI * 2); });
+        shape(ctx, () => {
+            ctx.moveTo(0, -168); ctx.bezierCurveTo(64, -168, 72, -98, 48, -64);
+            ctx.bezierCurveTo(120, -28, 132, 110, 0, 130); ctx.bezierCurveTo(-132, 110, -120, -28, -48, -64);
+            ctx.bezierCurveTo(-72, -98, -64, -168, 0, -168); ctx.closePath();
+        });
+        shape(ctx, () => ctx.arc(-23, -118, 19, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(23, -118, 19, 0, Math.PI * 2));
+        shape(ctx, () => ctx.arc(-23, -118, 11, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(23, -118, 11, 0, Math.PI * 2), '#000000');
+        shape(ctx, () => ctx.arc(-27, -122, 4, 0, Math.PI * 2), '#ffffff', null);
+        shape(ctx, () => ctx.arc(19, -122, 4, 0, Math.PI * 2), '#ffffff', null);
+        strokePath(ctx, () => { ctx.moveTo(-36, -86); ctx.quadraticCurveTo(0, -62, 36, -86); });
+        ctx.restore();
+    }
+
+    /**
+     * --- KATEGORI 2: K-POP DEMON HUNTRIX (900x1200 – DETALJRIKA ANIME-HJÄLTINNOR) ---
+     */
+    function drawHuntrixScene(ctx, w, h, idx, isAdult, lw) {
+        ctx.save();
+        ctx.lineWidth = lw;
+
+        if (idx === 0) { // 1. Stadionkonsert
+            for (let lx = 120; lx <= 780; lx += 165) {
+                shape(ctx, () => ctx.roundRect(lx - 20, 42, 40, 32, 6));
+                shape(ctx, () => { ctx.moveTo(lx - 15, 74); ctx.lineTo(lx - 72, 390); ctx.lineTo(lx + 72, 390); ctx.lineTo(lx + 15, 74); ctx.closePath(); }, 'rgba(255,255,255,0.45)');
+            }
+            shape(ctx, () => ctx.rect(20, 1005, w - 40, 175));
+            drawHuntrixTrio(ctx, 'concert');
+        } else if (idx === 1) { // 2. Demonjakt i Natten
+            shape(ctx, () => ctx.arc(735, 160, 70, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(450, 420, 215, 0, Math.PI * 2), null);
+            drawStar(ctx, 450, 420, 190);
+            drawShadowDemon(ctx, 105, 315, 1);
+            drawShadowDemon(ctx, 795, 315, -1);
+            drawGround(ctx, w, h, 1010, isAdult);
+            drawHuntrixTrio(ctx, 'battle');
+        } else if (idx === 2) { // 3. Dansstudion
+            shape(ctx, () => ctx.rect(60, 98, w - 120, 735));
+            strokePath(ctx, () => { ctx.moveTo(120, 165); ctx.lineTo(230, 360); ctx.moveTo(645, 180); ctx.lineTo(755, 375); });
+            shape(ctx, () => ctx.roundRect(68, 930, 138, 78, 12));
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'dance');
+        } else if (idx === 3) { // 4. Neonstaden Seoul
+            [[34, 165, 124], [168, 112, 146], [585, 120, 142], [738, 172, 128]].forEach(([tx, ty, tw]) => {
+                shape(ctx, () => ctx.rect(tx, ty, tw, 855 - ty));
+                for (let wy = ty + 26; wy < 785; wy += 40) shape(ctx, () => ctx.rect(tx + 18, wy, tw - 36, 20));
+            });
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'concert');
+        } else if (idx === 4) { // 5. Backstage
+            shape(ctx, () => ctx.rect(90, 105, 720, 510));
+            shape(ctx, () => ctx.rect(124, 138, 652, 442));
+            for (let bx = 138; bx <= 760; bx += 68) {
+                shape(ctx, () => ctx.arc(bx, 121, 10, 0, Math.PI * 2));
+                shape(ctx, () => ctx.arc(bx, 598, 10, 0, Math.PI * 2));
+            }
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'concert');
+        } else if (idx === 5) { // 6. Privatjet på Turné
+            drawCloud(ctx, 165, 128, 1.0);
+            drawCloud(ctx, 720, 120, 1.0);
+            shape(ctx, () => {
+                ctx.moveTo(105, 390); ctx.quadraticCurveTo(285, 330, 735, 360);
+                ctx.quadraticCurveTo(810, 378, 735, 416); ctx.lineTo(142, 424);
+                ctx.lineTo(82, 315); ctx.lineTo(131, 315); ctx.closePath();
+            });
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'concert');
+        } else if (idx === 6) { // 7. Magiska Vapensmedjan
+            drawCrystal(ctx, 112, 218, 1.0);
+            drawCrystal(ctx, 788, 218, 1.0);
+            for (let r = 255; r >= 135; r -= 42) shape(ctx, () => ctx.arc(450, 405, r, 0, Math.PI * 2), null);
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'battle');
+        } else if (idx === 7) { // 8. Musikvideoinspelning
+            shape(ctx, () => { ctx.moveTo(98, 420); ctx.lineTo(135, 210); ctx.lineTo(172, 420); });
+            shape(ctx, () => ctx.rect(94, 150, 82, 64));
+            shape(ctx, () => { ctx.moveTo(720, 465); ctx.lineTo(765, 270); ctx.lineTo(810, 465); });
+            shape(ctx, () => ctx.roundRect(705, 195, 108, 72, 10));
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'dance');
+        } else if (idx === 8) { // 9. Takåsarna i Månsken
+            drawStar(ctx, 158, 120, 24);
+            drawStar(ctx, 338, 98, 20);
+            shape(ctx, () => ctx.rect(648, 195, 20, 390));
+            shape(ctx, () => ctx.roundRect(618, 232, 80, 36, 14));
+            shape(ctx, () => { ctx.moveTo(20, 968); ctx.quadraticCurveTo(450, 1020, w - 20, 968); ctx.lineTo(w - 20, h - 20); ctx.lineTo(20, h - 20); ctx.closePath(); });
+            drawHuntrixTrio(ctx, 'battle');
+        } else { // 10. Stora Finalshowen
+            drawFirework(ctx, 165, 172, 94);
+            drawFirework(ctx, 450, 142, 108);
+            drawFirework(ctx, 735, 172, 94);
+            drawGround(ctx, w, h, 1005, isAdult);
+            drawHuntrixTrio(ctx, 'concert');
+        }
+        ctx.restore();
+    }
+
+    function drawHuntrixTrio(ctx, mode) {
+        drawHuntrixLeftHeroine(ctx, 204, 645, 0.75, mode);
+        drawHuntrixRightHeroine(ctx, 696, 640, 0.75, mode);
+        drawHuntrixCenterHeroine(ctx, 450, 634, 0.75, mode);
+    }
+
+    // Vänster K-Pop hjältinna (kort lugg, mönstrade byxor, halsband & mikrofon/svärd)
+    function drawHuntrixLeftHeroine(ctx, cx, cy, s, poseMode) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        // Mönstrade K-pop-byxor med linjer
+        shape(ctx, () => { ctx.moveTo(-68, 65); ctx.bezierCurveTo(-115, 220, -145, 360, -165, 495); ctx.lineTo(-65, 495); ctx.bezierCurveTo(-35, 365, -10, 235, 14, 155); ctx.bezierCurveTo(32, 245, 48, 370, 58, 495); ctx.lineTo(148, 495); ctx.bezierCurveTo(138, 345, 118, 195, 88, 55); ctx.closePath(); });
+        strokePath(ctx, () => { ctx.moveTo(-45, 110); ctx.quadraticCurveTo(-85, 280, -112, 490); ctx.moveTo(65, 110); ctx.quadraticCurveTo(95, 280, 110, 490); });
+        // Bälte med tofs-berlock
+        shape(ctx, () => { ctx.moveTo(-62, 34); ctx.quadraticCurveTo(10, 48, 84, 30); ctx.lineTo(88, 64); ctx.quadraticCurveTo(10, 80, -68, 65); ctx.closePath(); });
+        shape(ctx, () => ctx.rect(-18, 38, 28, 30));
+        shape(ctx, () => { ctx.moveTo(22, 65); ctx.lineTo(14, 118); ctx.lineTo(34, 118); ctx.closePath(); });
+        // Midja & Crop-top med korsade band
+        shape(ctx, () => { ctx.moveTo(-46, -55); ctx.quadraticCurveTo(8, -45, 56, -55); ctx.lineTo(84, 30); ctx.quadraticCurveTo(10, 48, -62, 34); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-68, -175); ctx.quadraticCurveTo(5, -165, 72, -175); ctx.bezierCurveTo(78, -125, 68, -85, 56, -55); ctx.quadraticCurveTo(8, -45, -46, -55); ctx.bezierCurveTo(-58, -88, -68, -128, -68, -175); ctx.closePath(); });
+        strokePath(ctx, () => { ctx.moveTo(-68, -125); ctx.lineTo(74, -125); ctx.moveTo(-18, -210); ctx.lineTo(4, -170); ctx.lineTo(24, -210); });
+        // Vänster arm håller mikrofon/svärd
+        shape(ctx, () => { ctx.moveTo(-68, -162); ctx.bezierCurveTo(-132, -115, -155, -55, -142, -38); ctx.bezierCurveTo(-125, -95, -118, -165, -112, -215); ctx.lineTo(-86, -212); ctx.bezierCurveTo(-92, -155, -98, -118, -62, -135); ctx.closePath(); });
+        if (poseMode === 'battle') drawMagicSword(ctx, -102, -225, -0.35, 0.75);
+        else drawMicrophone(ctx, -104, -225, -0.25);
+        // Hals & Huvud med lugg och örhänge
+        shape(ctx, () => ctx.rect(-18, -212, 32, 38));
+        shape(ctx, () => { ctx.moveTo(-66, -275); ctx.bezierCurveTo(-76, -345, 58, -355, 66, -275); ctx.bezierCurveTo(68, -215, 22, -182, -4, -182); ctx.bezierCurveTo(-32, -182, -64, -215, -66, -275); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-68, -272); ctx.quadraticCurveTo(-45, -288, -28, -268); ctx.quadraticCurveTo(-12, -288, 6, -266); ctx.quadraticCurveTo(28, -286, 54, -262); ctx.bezierCurveTo(62, -335, -65, -342, -68, -272); ctx.closePath(); });
+        shape(ctx, () => ctx.ellipse(54, -238, 6, 12, 0.2, 0, Math.PI * 2));
+        drawAnimeFace(ctx, -24, -248, 22, -246, -2, -208, true);
+        ctx.restore();
+    }
+
+    // Mitten K-Pop hjältinna (hög hästsvans, lång fläta, mönstrad jacka & shorts)
+    function drawHuntrixCenterHeroine(ctx, cx, cy, s, poseMode) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        // Lång fläta bakom benen
+        for (let i = 0; i < 6; i++) {
+            shape(ctx, () => ctx.ellipse(Math.sin(i * 0.6) * 14, 135 + i * 44, 24, 28, Math.sin(i * 0.4) * 0.2, 0, Math.PI * 2));
+        }
+        shape(ctx, () => { ctx.moveTo(-14, 395); ctx.quadraticCurveTo(-32, 445, 0, 485); ctx.quadraticCurveTo(32, 445, 14, 395); ctx.closePath(); });
+        // Hög svepande hästsvans
+        shape(ctx, () => { ctx.moveTo(-42, -365); ctx.bezierCurveTo(-145, -425, -195, -265, -165, -135); ctx.quadraticCurveTo(-115, -125, -92, -155); ctx.bezierCurveTo(-85, -265, -45, -325, -15, -335); ctx.closePath(); });
+        // Ben
+        shape(ctx, () => { ctx.moveTo(-94, 115); ctx.bezierCurveTo(-145, 255, -195, 385, -225, 515); ctx.lineTo(-132, 515); ctx.bezierCurveTo(-92, 385, -45, 255, -12, 155); ctx.bezierCurveTo(18, 255, 42, 385, 58, 515); ctx.lineTo(148, 515); ctx.bezierCurveTo(142, 385, 132, 245, 118, 112); ctx.closePath(); });
+        // Shorts med fickor & bältesspänne
+        shape(ctx, () => { ctx.moveTo(-88, 12); ctx.lineTo(98, 12); ctx.lineTo(126, 115); ctx.lineTo(-12, 138); ctx.lineTo(-108, 115); ctx.closePath(); });
+        shape(ctx, () => ctx.rect(-88, -6, 186, 26));
+        shape(ctx, () => ctx.roundRect(-22, -10, 34, 36, 6));
+        shape(ctx, () => { ctx.moveTo(46, 24); ctx.lineTo(38, 102); ctx.lineTo(62, 102); ctx.closePath(); });
+        // Topp & Detaljrik K-Pop-jacka
+        shape(ctx, () => { ctx.moveTo(-72, -195); ctx.lineTo(82, -195); ctx.lineTo(94, -6); ctx.lineTo(-82, -6); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-92, -205); ctx.lineTo(-18, -205); ctx.lineTo(-34, -28); ctx.lineTo(-135, -48); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(28, -205); ctx.lineTo(108, -205); ctx.lineTo(145, -25); ctx.lineTo(22, -34); ctx.closePath(); });
+        // Jackmönster
+        strokePath(ctx, () => { ctx.rect(36, -155); ctx.strokeRect(42, -155, 42, 48); ctx.strokeRect(52, -92, 36, 36); });
+        // Arm med mikrofon/svärd
+        shape(ctx, () => { ctx.moveTo(98, -192); ctx.bezierCurveTo(175, -105, 158, -12, 134, 6); ctx.bezierCurveTo(92, 24, 52, -75, 48, -112); ctx.lineTo(75, -125); ctx.bezierCurveTo(92, -65, 112, -48, 118, -62); ctx.closePath(); });
+        if (poseMode === 'battle') drawMagicSword(ctx, 56, -145, -0.55, 1.0);
+        else drawMicrophone(ctx, 54, -148, -0.45);
+        // Hårknut & Ansikte
+        shape(ctx, () => ctx.arc(12, -358, 38, 0, Math.PI * 2));
+        shape(ctx, () => { ctx.moveTo(-58, -285); ctx.bezierCurveTo(-58, -358, 72, -358, 72, -285); ctx.bezierCurveTo(72, -222, 32, -195, 6, -195); ctx.bezierCurveTo(-22, -195, -58, -222, -58, -285); ctx.closePath(); });
+        drawAnimeFace(ctx, -20, -278, 32, -275, 6, -234, false);
+        ctx.restore();
+    }
+
+    // Höger K-Pop hjältinna (långt hår, kjol med kedja & lårhöga stövlar)
+    function drawHuntrixRightHeroine(ctx, cx, cy, s, poseMode) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        shape(ctx, () => { ctx.moveTo(-64, -360); ctx.bezierCurveTo(-135, -395, -162, -195, -135, -45); ctx.lineTo(78, -45); ctx.bezierCurveTo(105, -215, 58, -380, -64, -360); ctx.closePath(); });
+        // Ben med stövlar
+        shape(ctx, () => { ctx.moveTo(-74, 75); ctx.bezierCurveTo(-84, 235, -88, 375, -88, 505); ctx.lineTo(-6, 505); ctx.bezierCurveTo(6, 375, 14, 245, 18, 165); ctx.bezierCurveTo(64, 285, 112, 395, 145, 505); ctx.lineTo(222, 505); ctx.bezierCurveTo(185, 365, 138, 215, 98, 75); ctx.closePath(); });
+        strokePath(ctx, () => { ctx.moveTo(-76, 130); ctx.quadraticCurveTo(-32, 145, 12, 160); ctx.moveTo(64, 290); ctx.quadraticCurveTo(104, 270, 142, 235); });
+        // Kjol med kedjedetalj
+        shape(ctx, () => { ctx.moveTo(-66, -18); ctx.lineTo(62, -18); ctx.lineTo(98, 98); ctx.lineTo(-86, 75); ctx.closePath(); });
+        strokePath(ctx, () => { ctx.moveTo(-64, 20); ctx.quadraticCurveTo(12, 72, 74, 15); });
+        // Topp & Höjd arm
+        shape(ctx, () => { ctx.moveTo(-60, -170); ctx.lineTo(60, -170); ctx.lineTo(56, -65); ctx.lineTo(-56, -65); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(56, -158); ctx.bezierCurveTo(118, -215, 152, -255, 175, -225); ctx.bezierCurveTo(165, -145, 148, -85, 135, -68); ctx.lineTo(95, -78); ctx.bezierCurveTo(108, -125, 115, -165, 112, -182); ctx.closePath(); });
+        if (poseMode === 'battle') drawMagicSword(ctx, 142, -185, 0.85, 0.85);
+        else drawMicrophone(ctx, 136, -178, 0.9);
+        // Ansikte & Hårslingor
+        shape(ctx, () => { ctx.moveTo(-48, -295); ctx.bezierCurveTo(-48, -365, 62, -365, 62, -295); ctx.bezierCurveTo(62, -228, 32, -204, 12, -204); ctx.bezierCurveTo(-12, -204, -48, -228, -48, -295); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-44, -330); ctx.bezierCurveTo(-78, -245, -62, -165, -52, -145); ctx.lineTo(-36, -148); ctx.bezierCurveTo(-48, -215, -35, -275, -24, -315); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(42, -330); ctx.bezierCurveTo(82, -245, 66, -165, 56, -145); ctx.lineTo(40, -148); ctx.bezierCurveTo(54, -215, 38, -275, 24, -315); ctx.closePath(); });
+        drawAnimeFace(ctx, -16, -284, 30, -280, 12, -240, true);
+        ctx.restore();
+    }
+
+    function drawAnimeFace(ctx, x1, y1, x2, y2, mx, my, fierce) {
+        [[x1, y1], [x2, y2]].forEach(([ex, ey], idx) => {
+            shape(ctx, () => { ctx.moveTo(ex - 16, ey); ctx.quadraticCurveTo(ex, ey - (fierce ? 11 : 14), ex + 16, ey); ctx.quadraticCurveTo(ex, ey + (fierce ? 9 : 12), ex - 16, ey); ctx.closePath(); });
+            shape(ctx, () => ctx.arc(ex, ey, 6.5, 0, Math.PI * 2), '#000000');
+            shape(ctx, () => ctx.arc(ex - 2.5, ey - 2.5, 2.5, 0, Math.PI * 2), '#ffffff', null);
+            strokePath(ctx, () => {
+                const dir = idx === 0 ? 1 : -1;
+                ctx.moveTo(ex - 16, ey - 15 - dir * 2); ctx.quadraticCurveTo(ex, ey - 20, ex + 16, ey - 15 + dir * 2);
+            });
+        });
+        // Näsa & leende läppar
+        strokePath(ctx, () => {
+            ctx.moveTo((x1 + x2) / 2, (y1 + y2) / 2 + 16);
+            ctx.lineTo((x1 + x2) / 2 - 3, (y1 + y2) / 2 + 22);
+            ctx.moveTo(mx - 14, my); ctx.quadraticCurveTo(mx, my + 10, mx + 14, my - 2);
+        });
+    }
+
+    function drawMicrophone(ctx, x, y, angle) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+        shape(ctx, () => ctx.roundRect(-9, 0, 18, 64, 5));
+        shape(ctx, () => ctx.arc(0, -12, 22, 0, Math.PI * 2));
+        strokePath(ctx, () => { ctx.moveTo(-22, -12); ctx.lineTo(22, -12); });
+        ctx.restore();
+    }
+
+    function drawMagicSword(ctx, x, y, angle, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(s, s);
+        shape(ctx, () => { ctx.moveTo(-12, 0); ctx.lineTo(-8, -210); ctx.lineTo(0, -245); ctx.lineTo(8, -210); ctx.lineTo(12, 0); ctx.closePath(); });
+        strokePath(ctx, () => { ctx.moveTo(0, -12); ctx.lineTo(0, -225); });
+        shape(ctx, () => ctx.roundRect(-36, -6, 72, 16, 8));
+        shape(ctx, () => ctx.roundRect(-8, 10, 16, 52, 6));
+        ctx.restore();
+    }
+
+    function drawShadowDemon(ctx, x, y, dir) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(dir * 0.75, 0.75);
+        shape(ctx, () => { ctx.moveTo(-55, 80); ctx.bezierCurveTo(-75, -20, -45, -85, 0, -90); ctx.bezierCurveTo(45, -85, 75, -20, 55, 80); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(-32, -75); ctx.quadraticCurveTo(-55, -135, -20, -145); ctx.quadraticCurveTo(-22, -105, -12, -85); ctx.closePath(); });
+        shape(ctx, () => { ctx.moveTo(32, -75); ctx.quadraticCurveTo(55, -135, 20, -145); ctx.quadraticCurveTo(22, -105, 12, -85); ctx.closePath(); });
+        shape(ctx, () => ctx.ellipse(-18, -32, 12, 6, 0.3, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(18, -32, 12, 6, -0.3, 0, Math.PI * 2));
+        ctx.restore();
+    }
+
+    /**
+     * --- KATEGORI 3: ERLING HAALAND (900x1200 – REALISTISK ATLETISK STYLING) ---
+     */
+    function drawHaalandScene(ctx, w, h, idx, isAdult, lw) {
+        ctx.save();
+        ctx.lineWidth = lw;
+
+        if (idx === 0) { // 1. Matchdag på Arenan
+            drawStadiumBackdrop(ctx, w, h, false);
+            drawGround(ctx, w, h, 795, isAdult);
+            shape(ctx, () => ctx.ellipse(450, 1005, 285, 56, 0, 0, Math.PI * 2), null);
+            drawHaalandAthletic(ctx, 450, 615, 0.75, 'run');
+            drawFootball(ctx, 274, 1000, 52);
+        } else if (idx === 1) { // 2. Klassisk Mål-meditation
+            drawStadiumBackdrop(ctx, w, h, false);
+            drawGround(ctx, w, h, 795, isAdult);
+            drawHaalandAthletic(ctx, 450, 682, 0.75, 'meditate');
+            drawFootball(ctx, 634, 994, 48);
+        } else if (idx === 2) { // 3. Pokalfirande
+            drawStadiumBackdrop(ctx, w, h, true);
+            drawGround(ctx, w, h, 840, isAdult);
+            for (let i = 0; i < 14; i++) shape(ctx, () => ctx.rect(82 + (i * 147) % 735, 82 + (i * 98) % 338, 16, 9));
+            drawHaalandAthletic(ctx, 420, 622, 0.75, 'run');
+            drawTrophy(ctx, 660, 420, 1.15);
+        } else if (idx === 3) { // 4. Avgörande Straffspark
+            drawGround(ctx, w, h, 720, isAdult);
+            shape(ctx, () => ctx.rect(165, 345, 570, 270), null);
+            shape(ctx, () => ctx.rect(186, 364, 528, 251), null);
+            drawHaalandAthletic(ctx, 390, 630, 0.75, 'back9');
+            drawFootball(ctx, 596, 968, 56);
+        } else if (idx === 4) { // 5. Träningspasset
+            drawSun(ctx, 135, 132, 44, isAdult);
+            drawCloud(ctx, 705, 135, 0.9);
+            drawGround(ctx, w, h, 765, isAdult);
+            [128, 218, 682, 772].forEach(kx => shape(ctx, () => { ctx.moveTo(kx - 21, 1005); ctx.lineTo(kx - 8, 956); ctx.lineTo(kx + 8, 956); ctx.lineTo(kx + 21, 1005); ctx.closePath(); }));
+            drawHaalandAthletic(ctx, 450, 615, 0.75, 'run');
+            drawFootball(ctx, 618, 990, 50);
+        } else if (idx === 5) { // 6. Champions-kväll (Referensbilden med tröja nr 9!)
+            drawStadiumBackdrop(ctx, w, h, true);
+            drawStar(ctx, 158, 128, 28);
+            drawStar(ctx, 742, 128, 28);
+            drawGround(ctx, w, h, 810, isAdult);
+            drawHaalandAthletic(ctx, 450, 615, 0.75, 'back9');
+            drawFootball(ctx, 195, 968, 56);
+        } else if (idx === 6) { // 7. Akrobatisk Cykelspark
+            drawStadiumBackdrop(ctx, w, h, false);
+            drawGround(ctx, w, h, 870, isAdult);
+            drawHaalandAthletic(ctx, 428, 570, 0.75, 'bicycle');
+            drawFootball(ctx, 642, 338, 56);
+        } else if (idx === 7) { // 8. Omklädningsrummet
+            for (let lx = 64; lx <= 701; lx += 158) {
+                shape(ctx, () => ctx.rect(lx, 135, 138, 570));
+                shape(ctx, () => ctx.rect(lx + 16, 165, 106, 34));
+            }
+            shape(ctx, () => ctx.rect(45, 705, w - 90, 48));
+            drawGround(ctx, w, h, 960, isAdult);
+            drawHaalandAthletic(ctx, 450, 630, 0.75, 'run');
+        } else if (idx === 8) { // 9. Fansens Jubel
+            drawStadiumBackdrop(ctx, w, h, true);
+            shape(ctx, () => ctx.roundRect(105, 218, 180, 38, 10));
+            shape(ctx, () => ctx.roundRect(615, 218, 180, 38, 10));
+            drawGround(ctx, w, h, 840, isAdult);
+            drawHaalandAthletic(ctx, 450, 622, 0.75, 'back9');
+        } else { // 10. Guldskon-galan
+            drawStar(ctx, 135, 180, 36);
+            drawStar(ctx, 765, 180, 36);
+            shape(ctx, () => { ctx.moveTo(195, 780); ctx.lineTo(705, 780); ctx.lineTo(855, 1180); ctx.lineTo(45, 1180); ctx.closePath(); });
+            shape(ctx, () => ctx.rect(648, 690, 116, 218));
+            drawGoldenBoot(ctx, 706, 648);
+            drawHaalandAthletic(ctx, 390, 622, 0.75, 'run');
+        }
+        ctx.restore();
+    }
+
+    function drawHaalandAthletic(ctx, cx, cy, s, pose) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+        if (pose === 'bicycle') { ctx.rotate(-0.95); ctx.translate(-40, 40); }
+
+        if (pose === 'back9') {
+            // Exakt siluett & stil från användarens bifogade Haaland-bild
+            shape(ctx, () => { ctx.moveTo(-225, -165); ctx.bezierCurveTo(-305, 25, -255, 285, -210, 365); ctx.lineTo(-145, 365); ctx.bezierCurveTo(-185, 115, -165, -75, -165, -105); ctx.closePath(); });
+            shape(ctx, () => { ctx.moveTo(195, -175); ctx.bezierCurveTo(285, 25, 345, 225, 395, 315); ctx.quadraticCurveTo(415, 365, 355, 395); ctx.quadraticCurveTo(315, 385, 315, 345); ctx.bezierCurveTo(235, 225, 175, 85, 135, 25); ctx.closePath(); });
+            // Hästsvans bakåt
+            shape(ctx, () => { ctx.moveTo(-42, -395); ctx.bezierCurveTo(-145, -425, -185, -285, -142, -225); ctx.quadraticCurveTo(-92, -215, -42, -295); ctx.closePath(); });
+            // Matchtröja med ärmränder & Champions-emblem
+            shape(ctx, () => { ctx.moveTo(-175, -205); ctx.quadraticCurveTo(0, -275, 175, -205); ctx.lineTo(265, -35); ctx.lineTo(162, 22); ctx.lineTo(225, 345); ctx.lineTo(-195, 345); ctx.lineTo(-175, -25); ctx.lineTo(-245, -52); ctx.closePath(); });
+            strokePath(ctx, () => { ctx.moveTo(162, 8); ctx.lineTo(258, -46); ctx.moveTo(-242, -62); ctx.lineTo(-176, -38); });
+            shape(ctx, () => ctx.ellipse(208, -112, 26, 40, -0.2, 0, Math.PI * 2));
+            drawStar(ctx, 208, -112, 18);
+            drawHaalandHead(ctx, 48, -325, 1.15, true);
+
+            ctx.save();
+            ctx.font = '900 40px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#000000';
+            ctx.fillText('HAALAND', -15, -165);
+            ctx.font = '900 265px Fredoka, Inter, sans-serif';
+            ctx.lineWidth = 5;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#000000';
+            ctx.fillText('9', -35, 92);
+            ctx.strokeText('9', -35, 92);
+            ctx.font = 'italic 700 62px Georgia, serif';
+            ctx.fillStyle = '#000000';
+            ctx.fillText('Erling', -15, 275);
+            ctx.font = '900 106px Inter, sans-serif';
+            ctx.lineWidth = 4.5;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('HAALAND', 0, 382);
+            ctx.strokeText('HAALAND', 0, 382);
+            ctx.restore();
+        } else if (pose === 'meditate') {
+            shape(ctx, () => { ctx.moveTo(-145, 135); ctx.bezierCurveTo(-245, 185, -255, 295, -95, 315); ctx.lineTo(95, 315); ctx.bezierCurveTo(255, 295, 245, 185, 145, 135); ctx.closePath(); });
+            shape(ctx, () => { ctx.moveTo(-135, -145); ctx.quadraticCurveTo(0, -185, 135, -145); ctx.lineTo(155, 145); ctx.lineTo(-155, 145); ctx.closePath(); });
+            shape(ctx, () => { ctx.moveTo(-135, -135); ctx.quadraticCurveTo(-225, 25, -195, 195); ctx.lineTo(-145, 195); ctx.quadraticCurveTo(-165, 45, -115, -65); ctx.closePath(); });
+            shape(ctx, () => { ctx.moveTo(135, -135); ctx.quadraticCurveTo(225, 25, 195, 195); ctx.lineTo(145, 195); ctx.quadraticCurveTo(165, 45, 115, -65); ctx.closePath(); });
+            ctx.save();
+            ctx.font = '900 135px Fredoka, Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 4;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#000000';
+            ctx.fillText('9', 0, 45);
+            ctx.strokeText('9', 0, 45);
+            ctx.restore();
+            drawHaalandHead(ctx, 0, -255, 1.05, false);
+        } else {
+            shape(ctx, () => {
+                ctx.moveTo(-110, 120); ctx.bezierCurveTo(-155, 265, -185, 385, -195, 485); ctx.lineTo(-125, 485);
+                ctx.bezierCurveTo(-95, 375, -55, 265, -15, 175); ctx.bezierCurveTo(45, 265, 125, 355, 195, 435);
+                ctx.lineTo(245, 385); ctx.bezierCurveTo(175, 285, 125, 195, 110, 120); ctx.closePath();
+            });
+            // Strumpor & shortsdetaljer
+            strokePath(ctx, () => { ctx.moveTo(-166, 355); ctx.lineTo(-104, 355); ctx.moveTo(134, 295); ctx.lineTo(188, 255); });
+            shape(ctx, () => { ctx.moveTo(-122, 65); ctx.lineTo(122, 65); ctx.lineTo(145, 215); ctx.lineTo(8, 225); ctx.lineTo(-145, 215); ctx.closePath(); });
+            shape(ctx, () => ctx.ellipse(-175, 502, 54, 22, -0.1, 0, Math.PI * 2));
+            shape(ctx, () => ctx.ellipse(235, 422, 54, 22, -0.5, 0, Math.PI * 2));
+            shape(ctx, () => { ctx.moveTo(-142, -165); ctx.quadraticCurveTo(0, -205, 142, -165); ctx.lineTo(125, 72); ctx.lineTo(-125, 72); ctx.closePath(); });
+            shape(ctx, () => { ctx.moveTo(-142, -155); ctx.bezierCurveTo(-235, -95, -265, -15, -245, 45); ctx.lineTo(-195, 35); ctx.bezierCurveTo(-205, -15, -175, -65, -132, -95); ctx.closePath(); });
+            shape(ctx, () => { ctx.moveTo(142, -155); ctx.bezierCurveTo(235, -215, 275, -285, 255, -335); ctx.lineTo(205, -315); ctx.bezierCurveTo(215, -265, 175, -195, 132, -95); ctx.closePath(); });
+            ctx.save();
+            ctx.font = '900 128px Fredoka, Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 4;
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#000000';
+            ctx.fillText('9', 0, -10);
+            ctx.strokeText('9', 0, -10);
+            ctx.restore();
+            drawHaalandHead(ctx, 0, -275, 1.05, false);
+        }
+        ctx.restore();
+    }
+
+    function drawHaalandHead(ctx, x, y, s, profile) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        if (profile) {
+            shape(ctx, () => {
+                ctx.moveTo(-52, -18); ctx.bezierCurveTo(-76, -148, 98, -178, 144, -92);
+                ctx.quadraticCurveTo(165, -48, 152, -16); ctx.lineTo(164, 8); ctx.lineTo(145, 22);
+                ctx.quadraticCurveTo(144, 62, 98, 62); ctx.quadraticCurveTo(24, 42, -52, -18); ctx.closePath();
+            });
+            // Hårslingor & öra
+            strokePath(ctx, () => { ctx.moveTo(-48, -92); ctx.quadraticCurveTo(35, -128, 128, -98); ctx.moveTo(-52, -62); ctx.quadraticCurveTo(25, -92, 118, -72); });
+            shape(ctx, () => ctx.ellipse(34, -48, 20, 30, -0.2, 0, Math.PI * 2));
+            shape(ctx, () => ctx.ellipse(122, -44, 12, 7, 0.1, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(124, -44, 4, 0, Math.PI * 2), '#000000');
+        } else {
+            shape(ctx, () => { ctx.moveTo(-28, -95); ctx.bezierCurveTo(-48, -155, 48, -155, 28, -95); ctx.closePath(); });
+            shape(ctx, () => {
+                ctx.moveTo(-64, -45); ctx.bezierCurveTo(-68, -115, 68, -115, 64, -45);
+                ctx.lineTo(54, 24); ctx.lineTo(0, 58); ctx.lineTo(-54, 24); ctx.closePath();
+            });
+            strokePath(ctx, () => { ctx.moveTo(-46, -42); ctx.lineTo(-10, -38); ctx.moveTo(10, -38); ctx.lineTo(46, -42); });
+            shape(ctx, () => ctx.ellipse(-24, -26, 12, 7, 0, 0, Math.PI * 2));
+            shape(ctx, () => ctx.ellipse(24, -26, 12, 7, 0, 0, Math.PI * 2));
+            shape(ctx, () => ctx.arc(-24, -26, 4.5, 0, Math.PI * 2), '#000000');
+            shape(ctx, () => ctx.arc(24, -26, 4.5, 0, Math.PI * 2), '#000000');
+            strokePath(ctx, () => { ctx.moveTo(0, -18); ctx.lineTo(-5, 2); ctx.lineTo(4, 4); ctx.moveTo(-22, 18); ctx.quadraticCurveTo(0, 32, 22, 18); });
+        }
+        ctx.restore();
+    }
+
+    // Hjälpformer för scener
+    function drawGround(ctx, w, h, y, isAdult) {
+        shape(ctx, () => {
+            ctx.moveTo(20, y);
+            ctx.quadraticCurveTo(w * 0.3, y - 20, w * 0.6, y + 10);
+            ctx.quadraticCurveTo(w * 0.85, y - 14, w - 20, y);
+            ctx.lineTo(w - 20, h - 20);
+            ctx.lineTo(20, h - 20);
+            ctx.closePath();
+        });
+        if (isAdult) {
+            for (let gx = 95; gx < w - 110; gx += 155) {
+                strokePath(ctx, () => { ctx.moveTo(gx, y + 36); ctx.lineTo(gx - 8, y + 16); ctx.moveTo(gx, y + 36); ctx.lineTo(gx + 8, y + 16); });
+            }
+        }
+    }
+
+    function drawButterfly(ctx, x, y, s) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        shape(ctx, () => ctx.ellipse(-22, -12, 22, 16, -0.35, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(22, -12, 22, 16, 0.35, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(-18, 12, 16, 12, 0.35, 0, Math.PI * 2));
+        shape(ctx, () => ctx.ellipse(18, 12, 16, 12, -0.35, 0, Math.PI * 2));
+        shape(ctx, () => ctx.roundRect(-4, -22, 8, 44, 4));
         ctx.restore();
     }
 
@@ -1496,11 +2316,11 @@
     function selectTool(tool) {
         currentTool = tool;
         playSound('click');
-        ['fill', 'brush', 'eraser', 'pan'].forEach(t => {
+        ['fill', 'brush', 'glitter', 'eraser', 'pan'].forEach(t => {
             const btn = document.getElementById(`tool-${t}`);
-            btn.classList.toggle('tool-active', t === tool);
+            if (btn) btn.classList.toggle('tool-active', t === tool);
         });
-        document.getElementById('brush-size-pill').classList.toggle('hidden', !(tool === 'brush' || tool === 'eraser'));
+        document.getElementById('brush-size-pill').classList.toggle('hidden', !(tool === 'brush' || tool === 'glitter' || tool === 'eraser'));
     }
 
     function setBrushSize(sz, btn) {
@@ -1540,6 +2360,8 @@
 
     function openStudio(idx) {
         currentSceneIndex = idx;
+        isCustomUploadedMode = false;
+        document.getElementById('custom-threshold-pill').classList.add('hidden');
         playSound('pop');
 
         // Återställ alltid till 100% helbild vid öppning
@@ -1606,10 +2428,111 @@
     function executeClearCanvas() {
         closeClearModal();
         pushUndoState();
-        renderLineArtToContext(ctx, canvas.width, canvas.height, currentCategory, currentAgeMode, currentSceneIndex);
-        localStorage.removeItem(getStorageKey(currentCategory, currentAgeMode, currentSceneIndex));
+        if (isCustomUploadedMode && uploadedSourceImage) {
+            reprocessUploadedImage(document.getElementById('threshold-slider').value);
+        } else {
+            renderLineArtToContext(ctx, canvas.width, canvas.height, currentCategory, currentAgeMode, currentSceneIndex);
+            localStorage.removeItem(getStorageKey(currentCategory, currentAgeMode, currentSceneIndex));
+        }
         playSound('pop');
         showToast('Bilden är rensad!');
+    }
+
+    function autoSaveCurrent() {
+        if (isCustomUploadedMode) return;
+        try {
+            localStorage.setItem(getStorageKey(currentCategory, currentAgeMode, currentSceneIndex), canvas.toDataURL('image/png'));
+        } catch (e) {}
+    }
+
+    function downloadArtwork() {
+        playSound('pop');
+        autoSaveCurrent();
+        const link = document.createElement('a');
+        const safe = isCustomUploadedMode ? 'Egen_Bild' : CATEGORIES[currentCategory].scenes[currentSceneIndex].replace(/[^a-zA-Z0-9åäöÅÄÖ]/g, '_');
+        link.download = `Malarbok_${safe}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Bilden sparades! 🖼️');
+    }
+
+    /**
+     * =========================================================================
+     * 6B. LADDA UPP EGEN BILD FRÅN MOBILEN -> KONVERTERA TILL KONTURER
+     * =========================================================================
+     */
+    function handleCustomImageUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                uploadedSourceImage = img;
+                isCustomUploadedMode = true;
+
+                isZoomed = false;
+                panX = 0;
+                panY = 0;
+                canvas.style.transform = 'none';
+                document.getElementById('zoom-label').textContent = '100% Helbild';
+                document.getElementById('zoom-icon').className = 'fa-solid fa-magnifying-glass-plus text-indigo-600';
+
+                document.getElementById('gallery-view').classList.add('hidden');
+                document.getElementById('studio-view').classList.remove('hidden');
+                document.getElementById('custom-threshold-pill').classList.remove('hidden');
+
+                document.getElementById('studio-scene-title').textContent = 'Egen uppladdad bild';
+                document.getElementById('studio-scene-sub').textContent = 'Justera linjeskärpa nedan';
+
+                undoStack = [];
+                updateUndoButton();
+                reprocessUploadedImage(175);
+                playSound('pop');
+                showToast('Bild konverterad till målarbok! 🎨');
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+    }
+
+    function reprocessUploadedImage(thresholdVal) {
+        if (!uploadedSourceImage) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const thresh = Number(thresholdVal);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        // Skala och centrera bilden med bibehållna proportioner
+        const scale = Math.min((w - 48) / uploadedSourceImage.width, (h - 48) / uploadedSourceImage.height);
+        const dw = uploadedSourceImage.width * scale;
+        const dh = uploadedSourceImage.height * scale;
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2;
+
+        ctx.drawImage(uploadedSourceImage, dx, dy, dw, dh);
+
+        // Konvertera till rena svarta målarbokskonturer på helt vit bakgrund
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const val = lum < thresh ? 0 : 255;
+            d[i] = val;
+            d[i + 1] = val;
+            d[i + 2] = val;
+            d[i + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#000000';
+        ctx.strokeRect(20, 20, w - 40, h - 40);
     }
 
     function autoSaveCurrent() {
@@ -1726,6 +2649,17 @@
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
         ctx.stroke();
+
+        if (currentTool === 'glitter') {
+            for (let i = 0; i < 4; i++) {
+                const ox = (Math.random() - 0.5) * brushSize * 1.4;
+                const oy = (Math.random() - 0.5) * brushSize * 1.4;
+                ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#fef08a';
+                ctx.beginPath();
+                ctx.arc(p2.x + ox, p2.y + oy, Math.max(1.5, brushSize * 0.1), 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
         ctx.restore();
     }
 
